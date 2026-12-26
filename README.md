@@ -1,10 +1,11 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # PaperDownloadManager (PDM)
 
-A native Windows download manager written in Rust: the application keeps eight selectable interface
-languages, multi-threaded chunked
-downloads, breakpoint resume, a global rate limit and a task list that
-survives restarts. Single executable, no installer, no runtime, no DLLs, no
-registry keys, no services, no telemetry.
+A native Windows download manager written in Rust: eight selectable interface
+languages, multi-threaded chunked downloads, breakpoint resume, a global rate
+limit and a task list that survives restarts. Single executable, no installer,
+no runtime, no DLLs, no registry keys, no services, no telemetry.
 
 ## Download
 
