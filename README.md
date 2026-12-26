@@ -1,48 +1,101 @@
-# CX Download
+# PaperDownloadManager (PDM)
 
-一款 Windows 原生单文件下载器：多线程分块、断点续传、全局限速、任务列表持久化。深色界面，八语言，绿色软件——不写注册表、不装服务/驱动、不需要任何运行时。
+A native Windows download manager written in Rust: multi-threaded chunked
+downloads, breakpoint resume, a global rate limit and a task list that
+survives restarts. Single executable, no installer, no runtime, no DLLs, no
+registry keys, no services, no telemetry.
 
-## 下载
+Everything in the repository is English: file names, identifiers, comments,
+logs and documentation. Non-English text exists only as GUI data in
+`pdm/src/i18n.rs`, because the application keeps eight selectable interface
+languages.
 
-**最新版本：<https://github.com/ccxx48/CX-Download/releases/latest>**
+## Download
 
-在 Release 页面的 **Assets** 里下载 `CX Download 发布包.zip`，解压后双击 `CX Download.exe` 即可。压缩包内含中文 `用户指南.txt` 和 `SHA256 校验值.txt`。
+**Latest release: <https://github.com/ccxx48/PDM/releases/latest>**
 
-需要 Windows 10 / 11，64 位。云母窗口材质需要 Windows 11 22H2 或更新版本且系统开启「透明效果」，不满足时自动回退普通深色界面，功能不受影响。
+Download `PDM-Release.zip` from the release **Assets**, extract it and run
+`PDM.exe`. The zip contains `UserGuide.txt`, `Uninstall.bat` and `SHA256.txt`.
 
-## 功能
+Requires Windows 10 / 11, 64-bit. The Mica window material needs Windows 11
+22H2 or newer with transparency effects enabled; older systems fall back to an
+opaque dark window with no loss of functionality.
 
-- 多线程分块下载（1–96 线程），运行中改线程数会立即重分块
-- 断点续传；关闭重启后任务列表与进度保留
-- 全局限速，从任务第一秒起生效；暂停期间用时定住
-- 速度曲线（平滑处理）、简略/详细信息切换
-- 重复链接时可选「带序号新建副本 / 下载并替换 / 取消」
-- 八语言界面：中文、英语、日语、法语、意大利语、德语、西班牙语、韩语
-- 失败时给出具体原因与错误代码，未知原因显示「发生未知错误 (错误代码: N)」
+## Features
 
-## 校验与未签名说明
+- Multi-threaded chunked downloads (1-96 threads) with live retuning; a slow
+  CDN that queues Range requests triggers adaptive concurrency reduction for
+  that task only.
+- Breakpoint resume; the task list and progress survive a restart.
+- Token-bucket global rate limit from the first second; elapsed time freezes
+  while paused.
+- Smoothed speed curve and a detailed view with an exactly-2 px actual
+  progress line at the bottom.
+- Duplicate links offer a numbered copy, download-and-replace, or cancel.
+- Eight interface languages: Chinese, English, Japanese, French, Italian,
+  German, Spanish, Korean.
+- Failures report a specific reason and error code.
+- Mica compositing in one pass, no black flash; window procedures only post
+  commands, so a bad link never creates a blocking popup.
 
-本程序**未做 Authenticode 代码签名**。首次运行时 SmartScreen 或杀毒软件可能提示「未知发布者」，这不代表文件有害，也不代表文件安全；确认依据是**只从本仓库 Release 获取**且本机算出的 SHA-256 与页面公布的一致。[citation:12]
+**Magnet links are not supported in 0.1.0.** The project defines a typed BT
+boundary but ships no DHT, tracker, peer-wire or piece-hashing backend. This
+is intentional: the product is a zero-dependency single file.
 
-核对方式（PowerShell）：
+## Checksums and signing
+
+This program is **not Authenticode-signed**. SmartScreen or an antivirus may
+say "Unknown publisher" on first run. That is neither proof of harm nor proof
+of safety; the check that matters is obtaining the file only from this
+repository's Releases and verifying its SHA-256 against the published value.
+
+```powershell
+Get-FileHash .\PDM.exe -Algorithm SHA256
 ```
-Get-FileHash .\CX Download.exe -Algorithm SHA256
+
+Each release attaches `SHA256SUMS.txt` and states both the zip and exe hashes
+in the release description. When SmartScreen appears, choose
+**More info -> Run anyway**. Do not disable system protection.
+
+## What the program does
+
+- Reads the clipboard only to auto-paste `http(s)://` links; never uploads or
+  stores clipboard contents.
+- Opens HTTP/HTTPS connections to links supplied by the user.
+- Writes `settings.ini`, `tasks.dat` and an English `log.txt` under
+  `%APPDATA%\PDM\`; temporary files use `.pdmpart` and `.pdmmeta`.
+- No registry writes, no services or drivers, no telemetry.
+
+For troubleshooting, press `Win + R` and enter `%APPDATA%\PDM\log.txt`; the
+last 10 lines contain `CMD <name> begin/end` stage markers that locate a hang
+to one command, plus `Stalled task` / `Concurrency reduced` lines for slow
+CDNs.
+
+## Uninstall
+
+Run `Uninstall.bat` from the extracted package and confirm. It closes the
+running program, deletes `PDM.exe` and `%APPDATA%\PDM\`, then cleans up the
+package documents and itself. Downloaded files in your download directory are
+never touched. Deleting those two items manually is equivalent.
+
+## Build from source
+
+The Rust source is in `pdm/`. See `BUILD.md` for the toolchain, then:
+
+```powershell
+cd pdm
+cargo build --release --target x86_64-pc-windows-msvc
+cargo test --target x86_64-pc-windows-msvc
 ```
-每个 Release 都附带 `SHA256SUMS.txt`，并在说明里写明当次校验值。[citation:19] 出现 SmartScreen 提示时选「更多信息 → 仍要运行」，**不要**关闭系统防护。
 
-## 程序会做什么
+No third-party crates; Win32 bindings are handwritten FFI, so the build works
+offline once the toolchain is installed. `pdm/check.py` performs static
+validation. `MakeRelease.ps1` builds the release zip and checksums.
 
-- 读取剪贴板，仅用于自动粘贴以 `http(s)://` 开头的链接；不上传、不保存剪贴板内容
-- 向用户输入的链接发起 HTTP/HTTPS 连接，按分块下载文件
-- 在 `%APPDATA%\CX Download\` 下写入 `settings.ini`、`tasks.dat` 和英文 `log.txt`
-- 不写注册表、不装服务/驱动、不联网上报任何数据
+## Repository contents
 
-排错时按 `Win + R` 输入 `%APPDATA%\CX Download\log.txt`，看末尾 10 行。
+This repository ships the compiled release and user documentation. The Rust
+source, `BUILD.md`, `DevNotes.md` and `SelfCheckReport.md` are for developers;
+the previous C/Win32 build is archived under `legacy/` for comparison only.
 
-## 卸载
-
-删除 `CX Download.exe`，再删除 `%APPDATA%\CX Download\` 目录。已下载的文件在你设置的下载目录里，不受影响。
-
-## 本仓库说明
-
-本仓库只提供编译好的二进制发布包与文档，**不含源码**，也未附开源许可证。使用前请阅读压缩包内的 `用户指南.txt`。请仅用于下载你有权获取的内容。
+No open-source license is attached. Only download content you are entitled to.
