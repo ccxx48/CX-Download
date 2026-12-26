@@ -2,7 +2,7 @@
 
 # PaperDownloadManager (PDM)
 
-如果 PDM 对你有用，欢迎到 [仓库主页](...) 右上角点个 **Star**，这能让更多人发现它。
+如果 PDM 对你有用，欢迎到 [仓库主页](https://github.com/ccxx48/PaperDownloadManager) 右上角点个 **Star**，这能让更多人发现它。
 [![GitHub stars](https://img.shields.io/github/stars/ccxx48/PaperDownloadManager?style=social)](https://github.com/ccxx48/PaperDownloadManager)
 
 用 Rust 编写的原生 Windows 下载管理器：内置八种可切换的界面语言，支持多线程分块下载、断点续传、全局限速，任务列表在重启后依然保留。单一可执行文件，无需安装程序、无需运行时、不依赖 DLL，不写注册表、不装服务、不上报遥测数据。
