@@ -2,6 +2,8 @@
 
 # PaperDownloadManager (PDM)
 
+If PDM is useful to you, [star this repository](https://github.com/ccxx48/PaperDownloadManager); the **Star** button is in the top-right corner. It helps others find it.
+[![GitHub stars](https://img.shields.io/github/stars/ccxx48/PaperDownloadManager?style=social)](https://github.com/ccxx48/PaperDownloadManager)
 A native Windows download manager written in Rust: eight selectable interface
 languages, multi-threaded chunked downloads, breakpoint resume, a global rate
 limit and a task list that survives restarts. Single executable, no installer,
